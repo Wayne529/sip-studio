@@ -1,6 +1,6 @@
 import { ingredientById, type Recipe } from '../domain/catalog';
 import { liquidVolume,occupiedVolume,type Session } from '../domain/session';
-import { cupInteriorPath,vesselGeometry,vesselSurfaceY } from './vessel';
+import { cupInteriorPath,vesselGeometry,vesselSurfaceY,vesselArtworkRect } from './vessel';
 
 export async function captureFallback(recipe:Recipe,session:Session):Promise<Blob>{
   const canvas=document.createElement('canvas');canvas.width=880;canvas.height=1000;
@@ -11,7 +11,7 @@ export async function captureFallback(recipe:Recipe,session:Session):Promise<Blo
   await image.decode().catch(()=>{});
   const drawFrame=()=>{
     if(image.naturalWidth){
-      if(c.asset.endsWith('.svg'))ctx.drawImage(image,0,0,440,500);
+      if(c.artBox||c.asset.endsWith('.svg')){const art=vesselArtworkRect(c);ctx.drawImage(image,art.x,art.y,art.w,art.h);}
       else {const box=recipe.vessel==='tall'||recipe.vessel==='coupe'?{x:.331,y:.117,w:.336,h:.747}:{x:.203,y:.19,w:.6,h:.63};const w=c.w/box.w,h=c.h/box.h;ctx.drawImage(image,c.x-box.x*w,c.y-box.y*h,w,h);}
     }
   };
@@ -27,6 +27,6 @@ export async function captureFallback(recipe:Recipe,session:Session):Promise<Blo
     if(session.foam>0){ctx.fillStyle='#f4e9d7';ctx.beginPath();ctx.ellipse(c.x+c.w/2,c.opaque?c.y+3:y,c.w*.44,c.opaque?c.rimDepth-8:10+session.foam*12,0,0,Math.PI*2);ctx.fill();}
     ctx.restore();
   }
-  if(!c.opaque)drawFrame();
+  if(!c.opaque){ctx.save();ctx.globalAlpha=c.coffeeCup?.85:.64;if(c.coffeeCup)ctx.globalCompositeOperation='multiply';drawFrame();ctx.restore();}
   return new Promise<Blob>((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('导出失败')),'image/png'));
 }

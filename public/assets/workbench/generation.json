@@ -1,0 +1,211 @@
+{
+  "generator": "imagegen",
+  "transparentBackground": true,
+  "style": "Realistic isolated production materials, neutral studio light, no text or branding",
+  "assets": [
+    {
+      "id": "vessel-mug",
+      "file": "vessel-mug.webp",
+      "prompt": "An EMPTY clear glass coffee mug with a rounded handle on the right. Front three-quarter view looking gently down into the open elliptical rim, smooth curved sides, no liquid, no ice, no saucer. Full entire mug.",
+      "source": "exec-c1d1cf6e-9ced-4fb7-be2d-20b0b4cb0fab.png"
+    },
+    {
+      "id": "vessel-ceramic",
+      "file": "vessel-ceramic.webp",
+      "prompt": "An EMPTY elegant ivory porcelain wide latte coffee cup with a rounded handle on the right and matching saucer. Three-quarter front view looking down into empty bowl, distinct elliptical opening, glossy real porcelain highlights, full cup and saucer.",
+      "source": "exec-cae4e897-884d-4c8d-a647-3749fb162fc7.png"
+    },
+    {
+      "id": "vessel-espresso",
+      "file": "vessel-espresso.webp",
+      "prompt": "An EMPTY small ivory porcelain espresso demitasse with handle on the right, matching small saucer. Three-quarter front view looking gently down into empty elliptical mouth. Entire tiny cup and saucer.",
+      "source": "exec-723c3456-f9c1-4b90-84a4-d69eb3504eb8.png"
+    },
+    {
+      "id": "vessel-coupe",
+      "file": "vessel-coupe.webp",
+      "prompt": "An EMPTY clear glass stemmed coupe cocktail glass with wide shallow rounded bowl, slim long stem, circular foot. Front three-quarter view looking slightly down into open mouth. Entire glass visible.",
+      "source": "exec-7d6d2a44-a10a-4f87-be52-091f500640ac.png"
+    },
+    {
+      "id": "tool-stir",
+      "file": "tool-stir.webp",
+      "prompt": "A single elegant long stainless steel bar spoon, spiral handle and small oval spoon bowl. Diagonal from upper right to lower left, entire spoon visible, actual polished steel.",
+      "source": "exec-ab308291-a65f-46ec-a5a3-2f5128e21e1b.png"
+    },
+    {
+      "id": "tool-shake",
+      "file": "tool-shake.webp",
+      "prompt": "A single complete brushed stainless steel cobbler cocktail shaker, closed with cap. Upright, entire shaker, actual reflective steel.",
+      "source": "exec-8c23002c-167e-4b1b-9ca3-e8533e05b83d.png"
+    },
+    {
+      "id": "tool-foam",
+      "file": "tool-foam.webp",
+      "prompt": "A single compact handheld milk frother, slender steel shaft and tiny coiled whisk, matte warm gray handle. Diagonal entire tool visible.",
+      "source": "exec-22132c34-e207-4455-aa39-69f43d8df6c3.png"
+    },
+    {
+      "id": "tool-strain",
+      "file": "tool-strain.webp",
+      "prompt": "A single polished stainless steel Hawthorne cocktail strainer with coil spring, round perforated face and handle. Three-quarter view, entire tool visible.",
+      "source": "exec-54577f86-73c5-4cc3-b3d1-74d4c6c720d8.png"
+    },
+    {
+      "id": "ingredient-water",
+      "file": "ingredient-water.webp",
+      "prompt": "Single ingredient product asset: clear water in a small transparent glass carafe. Entire item visible, unbranded and unlabeled.",
+      "source": "exec-f8253f95-1df9-4a12-be16-1412c82c6473.png"
+    },
+    {
+      "id": "ingredient-gin",
+      "file": "ingredient-gin.webp",
+      "prompt": "Single ingredient product asset: pale clear gin in an elegant unbranded green tinted spirit bottle. Entire item visible, unbranded and unlabeled.",
+      "source": "exec-25578852-a8bc-42f4-8346-55eb4c713fe2.png"
+    },
+    {
+      "id": "ingredient-vodka",
+      "file": "ingredient-vodka.webp",
+      "prompt": "Single ingredient product asset: clear vodka in an elegant tall frosted glass spirit bottle. Entire item visible, unbranded and unlabeled.",
+      "source": "exec-53b504a4-0c0d-4509-bfd6-a2897332e0b2.png"
+    },
+    {
+      "id": "ingredient-rum",
+      "file": "ingredient-rum.webp",
+      "prompt": "Single ingredient product asset: pale straw white rum in a clear rounded spirit bottle. Entire item visible, unbranded and unlabeled.",
+      "source": "exec-b9ecb1da-a05e-42df-a62c-f43bad346a50.png"
+    },
+    {
+      "id": "ingredient-whiskey",
+      "file": "ingredient-whiskey.webp",
+      "prompt": "Single ingredient product asset: rich amber bourbon whiskey in a square clear glass bottle with wood stopper. Entire item visible, unbranded and unlabeled.",
+      "source": "exec-9bce3cf4-151d-4dce-baec-9d0dcf1b044c.png"
+    },
+    {
+      "id": "ingredient-brandy",
+      "file": "ingredient-brandy.webp",
+      "prompt": "Single ingredient product asset: amber cognac in a rounded squat clear glass decanter. Entire item visible, unbranded and unlabeled.",
+      "source": "exec-e5f15980-f69b-42b8-826c-8b80942dbdc8.png"
+    },
+    {
+      "id": "ingredient-triple",
+      "file": "ingredient-triple.webp",
+      "prompt": "Single ingredient product asset: pale orange liqueur in a small clear amber glass liqueur bottle. Entire item visible, unbranded and unlabeled.",
+      "source": "exec-50486ae3-fe90-43de-9a84-a2c2c5bb95bf.png"
+    },
+    {
+      "id": "ingredient-blue",
+      "file": "ingredient-blue.webp",
+      "prompt": "Single ingredient product asset: vivid blue curacao liqueur in a clear glass bottle. Entire item visible, unbranded and unlabeled.",
+      "source": "exec-9329dd4a-69d8-4bd3-8c12-30aef081d4e9.png"
+    },
+    {
+      "id": "ingredient-coffeeLiqueur",
+      "file": "ingredient-coffeeLiqueur.webp",
+      "prompt": "Single ingredient product asset: deep dark brown coffee liqueur in a small rounded bottle. Entire item visible, unbranded and unlabeled.",
+      "source": "exec-79dc9871-7808-4f00-92b0-b32f6a462a5c.png"
+    },
+    {
+      "id": "ingredient-bitter",
+      "file": "ingredient-bitter.webp",
+      "prompt": "Single ingredient product asset: ruby red bitter aperitif in a tall clear glass bottle. Entire item visible, unbranded and unlabeled.",
+      "source": "exec-a4cf1e1f-2f1a-4a78-947b-d6d8b031f02a.png"
+    },
+    {
+      "id": "ingredient-vermouth",
+      "file": "ingredient-vermouth.webp",
+      "prompt": "Single ingredient product asset: deep reddish amber sweet vermouth in a dark green bottle. Entire item visible, unbranded and unlabeled.",
+      "source": "exec-3a428799-4523-43b8-9d21-5d372153e355.png"
+    },
+    {
+      "id": "ingredient-lime",
+      "file": "ingredient-lime.webp",
+      "prompt": "Single ingredient product asset: pale green freshly squeezed lime juice in a little glass jug, small lime half beside it. Entire item visible, unbranded and unlabeled.",
+      "source": "exec-8ab95f83-5e64-4526-9938-16faefd130af.png"
+    },
+    {
+      "id": "ingredient-lemon",
+      "file": "ingredient-lemon.webp",
+      "prompt": "Single ingredient product asset: pale yellow lemon juice in a little clear glass jug, small lemon half beside it. Entire item visible, unbranded and unlabeled.",
+      "source": "exec-ff21979a-ab97-4124-a9af-16ef4b3918f7.png"
+    },
+    {
+      "id": "ingredient-soda",
+      "file": "ingredient-soda.webp",
+      "prompt": "Single ingredient product asset: clear sparkling soda in a slender transparent glass bottle with tiny visible bubbles. Entire item visible, unbranded and unlabeled.",
+      "source": "exec-5f6946bd-aacb-4f25-8f03-341d2debe018.png"
+    },
+    {
+      "id": "ingredient-tonic",
+      "file": "ingredient-tonic.webp",
+      "prompt": "Single ingredient product asset: clear tonic water in a small green tinted glass bottle. Entire item visible, unbranded and unlabeled.",
+      "source": "exec-39254d03-32bc-4378-9532-2ea1870b5cfa.png"
+    },
+    {
+      "id": "ingredient-sugar",
+      "file": "ingredient-sugar.webp",
+      "prompt": "Single ingredient product asset: three white sugar cubes in a tiny shallow ivory ceramic dish. Entire item visible, unbranded and unlabeled.",
+      "source": "exec-d04e2fab-2667-4acd-b1d6-b44330c09338.png"
+    },
+    {
+      "id": "ingredient-syrup",
+      "file": "ingredient-syrup.webp",
+      "prompt": "Single ingredient product asset: warm golden simple syrup in a tiny clear bottle with a pouring spout. Entire item visible, unbranded and unlabeled.",
+      "source": "exec-5efc20d3-79e8-4e8b-a383-c66a5f8394ce.png"
+    },
+    {
+      "id": "ingredient-berry",
+      "file": "ingredient-berry.webp",
+      "prompt": "Single ingredient product asset: rich purple berry syrup in a small clear glass bottle. Entire item visible, unbranded and unlabeled.",
+      "source": "exec-661defba-3d74-4ed8-8b63-a06a95518554.png"
+    },
+    {
+      "id": "ingredient-chocolate",
+      "file": "ingredient-chocolate.webp",
+      "prompt": "Single ingredient product asset: dark brown chocolate sauce in a small glass sauce pitcher. Entire item visible, unbranded and unlabeled.",
+      "source": "exec-9b202846-6fbe-4318-accd-a214d35d4911.png"
+    },
+    {
+      "id": "ingredient-bitters",
+      "file": "ingredient-bitters.webp",
+      "prompt": "Single ingredient product asset: a tiny brown aromatic bitters dasher bottle with metal dasher top. Entire item visible, unbranded and unlabeled.",
+      "source": "exec-e240f34a-d8ce-451f-9625-672eb6f9e706.png"
+    },
+    {
+      "id": "ingredient-mint",
+      "file": "ingredient-mint.webp",
+      "prompt": "Single ingredient product asset: a fresh natural sprig of three vivid green mint leaves. Entire item visible, unbranded and unlabeled.",
+      "source": "exec-be89a339-9c5a-45d4-bb89-253deeeeebe1.png"
+    },
+    {
+      "id": "ingredient-citrus",
+      "file": "ingredient-citrus.webp",
+      "prompt": "Single ingredient product asset: one fresh thin orange wheel showing translucent orange pulp and white pith. Entire item visible, unbranded and unlabeled.",
+      "source": "exec-8d4568bb-daa2-4ebd-ab79-61fc881640ce.png"
+    },
+    {
+      "id": "ingredient-beans",
+      "file": "ingredient-beans.webp",
+      "prompt": "Single ingredient product asset: three glossy roasted brown coffee beans with detailed grooves. Entire item visible, unbranded and unlabeled.",
+      "source": "exec-1f8e5767-1e7e-4c9b-801b-861560872cd5.png"
+    },
+    {
+      "id": "ingredient-salt",
+      "file": "ingredient-salt.webp",
+      "prompt": "Single ingredient product asset: fine white sea salt crystals in a tiny shallow ivory ceramic dish. Entire item visible, unbranded and unlabeled.",
+      "source": "exec-fdbe466c-f039-4301-b30e-dde663cf0ea7.png"
+    },
+    {
+      "id": "garnish-lime",
+      "file": "garnish-lime.webp",
+      "prompt": "Single photorealistic citrus wheel on transparent background",
+      "source": "exec-fd9cf930-2d40-4848-b11f-1a00b20d57f1.png"
+    },
+    {
+      "id": "garnish-lemon",
+      "file": "garnish-lemon.webp",
+      "prompt": "Single photorealistic citrus wheel on transparent background",
+      "source": "exec-d842c2c5-5d77-4a1f-846c-61f070a7bec3.png"
+    }
+  ]
+}

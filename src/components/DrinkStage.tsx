@@ -1,6 +1,6 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import type { Recipe } from '../domain/catalog';
-import { ingredientById } from '../domain/catalog';
+import { ingredientById, type Technique } from '../domain/catalog';
 import { liquidVolume, type Session } from '../domain/session';
 import { DrinkEngine } from '../render/DrinkEngine';
 import { captureFallback } from '../render/captureFallback';
@@ -8,8 +8,8 @@ import { CoffeeCupArt } from './CoffeeCupArt';
 import { vesselGeometry } from '../render/vessel';
 
 export interface StageHandle { capture:()=>Promise<Blob>; }
-interface Props { recipe:Recipe;session:Session;pouring:string|null;stirring:boolean;quality:string;reduced:boolean;interactive?:boolean;onReady?:()=>void;onStir?:(seconds:number)=>void;onGestureStart?:()=>void; }
-export const DrinkStage=forwardRef<StageHandle,Props>(function DrinkStage({recipe,session,pouring,stirring,quality,reduced,interactive=true,onReady,onStir,onGestureStart},ref){
+interface Props { recipe:Recipe;session:Session;pouring:string|null;stirring:boolean;activeTechnique?:Technique|null;quality:string;reduced:boolean;interactive?:boolean;onReady?:()=>void;onStir?:(seconds:number)=>void;onGestureStart?:()=>void; }
+export const DrinkStage=forwardRef<StageHandle,Props>(function DrinkStage({recipe,session,pouring,stirring,activeTechnique=null,quality,reduced,interactive=true,onReady,onStir,onGestureStart},ref){
   const host=useRef<HTMLDivElement>(null),engine=useRef<DrinkEngine|null>(null);
   const [ready,setReady]=useState(false),[fallback,setFallback]=useState(false);
   const pointer=useRef<{x:number;y:number;t:number}|null>(null);
@@ -24,6 +24,7 @@ export const DrinkStage=forwardRef<StageHandle,Props>(function DrinkStage({recip
   useEffect(()=>{engine.current?.sync(session);},[session,ready]);
   useEffect(()=>{engine.current?.setPour(pouring?{id:pouring,gentle:session.gentle}:null);},[pouring,session.gentle,ready]);
   useEffect(()=>{engine.current?.setStir(stirring);},[stirring,ready]);
+  useEffect(()=>{engine.current?.setTechnique(activeTechnique);},[activeTechnique,ready]);
   useEffect(()=>{engine.current?.setQuality(quality,reduced);},[quality,reduced,ready]);
   useImperativeHandle(ref,()=>({capture:async()=>{
     if(ready&&!fallback)return engine.current!.capture();
@@ -40,7 +41,7 @@ export const DrinkStage=forwardRef<StageHandle,Props>(function DrinkStage({recip
   return <div className={'drink-stage '+(recipe.family==='cocktail'?'dark-stage':'')} aria-label="调制画面，在杯中拖动可以搅拌" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={()=>pointer.current=null} onPointerCancel={()=>pointer.current=null}>
     <div ref={host} className="pixi-host"/>
     {!ready&&!fallback&&<div className="stage-loading">正在准备杯具<span/></div>}
-    {fallback&&(vesselGeometry(recipe.vessel).asset.endsWith('.svg')?<div className="fallback-coffee-cup"><CoffeeCupArt recipe={recipe} session={session}/></div>:<div className="fallback-glass"><div className="fallback-liquid" style={{height:`${Math.min(90,liquidVolume(session)/recipe.capacity*100)}%`,background:fallbackColors.length?`linear-gradient(${session.mixing>.5?'135deg':'to bottom'}, ${fallbackColors.join(', ')})`:'transparent'}}/><img src={recipe.vessel==='tall'?'./assets/empty-highball.webp':'./assets/empty-tumbler.webp'} alt="透明玻璃杯"/></div>)}
+    {fallback&&((vesselGeometry(recipe.vessel).artBox||vesselGeometry(recipe.vessel).asset.endsWith('.svg'))?<div className="fallback-coffee-cup"><CoffeeCupArt recipe={recipe} session={session}/></div>:<div className="fallback-glass"><div className="fallback-liquid" style={{height:`${Math.min(90,liquidVolume(session)/recipe.capacity*100)}%`,background:fallbackColors.length?`linear-gradient(${session.mixing>.5?'135deg':'to bottom'}, ${fallbackColors.join(', ')})`:'transparent'}}/><img src={recipe.vessel==='tall'?'./assets/empty-highball.webp':'./assets/empty-tumbler.webp'} alt="透明玻璃杯"/></div>)}
     {liquidVolume(session)>0&&<span className="stage-state">{pouring?'正在倒入':stirring?'融合中':session.foam>.1?'细腻奶泡':session.mixing>.65?'风味相融':session.mixing>.1?'层次渐融':session.gentle?'轻倒 · 分层中':'缓缓流动'}</span>}
     {session.activeVessel==='shaker'&&<span className="vessel-note">摇壶内 · 完成后滤入杯中</span>}
   </div>;

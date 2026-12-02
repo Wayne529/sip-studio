@@ -1,9 +1,9 @@
 import { Application, Assets, Container, Graphics, Sprite, Texture, CanvasSource } from 'pixi.js';
 import Matter from 'matter-js';
-import { ingredientById, type Recipe } from '../domain/catalog';
+import { ingredientById, type Recipe, type Technique } from '../domain/catalog';
 import { liquidVolume, occupiedVolume, type Session } from '../domain/session';
 import { FluidField } from './FluidField';
-import { vesselGeometry, vesselFill, vesselSurfaceY, cupInteriorPath } from './vessel';
+import { vesselGeometry, vesselFill, vesselSurfaceY, cupInteriorPath, vesselArtworkRect } from './vessel';
 
 const W=440,H=500;
 const hexRgb=(hex:string)=>[parseInt(hex.slice(1,3),16)/255,parseInt(hex.slice(3,5),16)/255,parseInt(hex.slice(5,7),16)/255];
@@ -12,10 +12,10 @@ export class DrinkEngine {
   private app=new Application();private field=new FluidField(96,144);
   private pixels=document.createElement('canvas');private context:CanvasRenderingContext2D;private image:ImageData;
   private texture:Texture;private liquid=new Sprite();private coffeeCloud=new Sprite();private surface=new Graphics();private stream=new Graphics();private mask=new Graphics();
-  private root=new Container();private contents=new Container();private mouthMask=new Graphics();private iceLayer=new Container();private foam=new Graphics();private ceramicSurface=new Graphics();private garnish=new Graphics();private glass?:Sprite;private pouringTool?:Sprite;private orangePhoto?:Sprite;private toolTextures:Record<string,Texture>={};
+  private root=new Container();private contents=new Container();private mouthMask=new Graphics();private iceLayer=new Container();private foam=new Graphics();private ceramicSurface=new Graphics();private garnish=new Graphics();private glass?:Sprite;private pouringTool?:Sprite;private orangePhoto?:Sprite;private toolTextures:Record<string,Texture>={};private garnishPhotos:Record<string,Sprite>={};
   private physics=Matter.Engine.create({gravity:{x:0,y:1,scale:.0007}});private iceBodies:Matter.Body[]=[];private iceDrawings:Container[]=[];private iceTexture?:Texture;
   private state:Session;private previous:Record<string,number>={};private previousTotal=0;
-  private cup=vesselGeometry('short');private pourState:PourState|null=null;private stirred=0;private stirring=false;
+  private cup=vesselGeometry('short');private pourState:PourState|null=null;private stirred=0;private stirring=false;private activeTechnique:Technique|null=null;private actionTool?:Sprite;
   private time=0;private lastTick=0;private accumulator=0;private physicsTime=0;private disposed=false;private ready=false;private initialized=false;private quality='medium';private reduced=false;
   private target=[1,1,1];private targetAlpha=.5;private wave=0;private viewport:HTMLElement;private family:'coffee'|'cocktail';
   constructor(host:HTMLElement,private recipe:Recipe,state:Session,private onReady:()=>void,private onFailure:()=>void){
@@ -35,7 +35,7 @@ export class DrinkEngine {
       const c=this.cup;
       const shadow=new Graphics().ellipse(W/2,c.y+c.h+11,c.w*.61,13).fill({color:this.family==='coffee'?0x77644c:0x080f0b,alpha:.12});
       const coaster=new Graphics().ellipse(W/2,c.y+c.h+10,c.w*.64,16).fill({color:this.family==='coffee'?0xdcd4c4:0x485044,alpha:.45}).ellipse(W/2,c.y+c.h+5,c.w*.64,13).fill({color:this.family==='coffee'?0xebe4d6:0x3a443a,alpha:.8});
-      if(!c.asset.endsWith('.svg'))this.root.addChild(shadow,coaster);
+      if(!c.artBox&&!c.asset.endsWith('.svg'))this.root.addChild(shadow,coaster);
       if(c.coffeeCup||this.recipe.vessel==='coupe')this.mask.svg(`<svg><path d="${cupInteriorPath(c)}" fill="#fff"/></svg>`);
       else this.mask.roundRect(c.x,c.y,c.w,c.h,c.round).fill(0xffffff);
       this.liquid.texture=this.texture;this.liquid.position.set(c.x,c.y);this.liquid.width=c.w;this.liquid.height=c.h;
@@ -50,7 +50,7 @@ export class DrinkEngine {
         if(this.disposed)return;
         this.glass=new Sprite(tex);
         const box=tall?{x:.331,y:.117,w:.336,h:.747}:{x:.203,y:.19,w:.6,h:.63};
-        if(c.asset.endsWith('.svg')){this.glass.width=W;this.glass.height=H;}
+        if(c.artBox||c.asset.endsWith('.svg')){const art=vesselArtworkRect(c);this.glass.width=art.w;this.glass.height=art.h;this.glass.position.set(art.x,art.y);if(!c.opaque)this.glass.alpha=.64;if(c.coffeeCup&&!c.opaque){this.glass.blendMode='multiply';this.glass.alpha=.85;}}
         else{this.glass.width=c.w/box.w;this.glass.height=c.h/box.h;this.glass.x=c.x-box.x*this.glass.width;this.glass.y=c.y-box.y*this.glass.height;this.glass.alpha=this.family==='coffee'?.64:.69;}
         this.root.addChild(this.glass);
       }catch{
@@ -69,6 +69,15 @@ export class DrinkEngine {
       this.pouringTool=new Sprite(art[0]??Texture.EMPTY);this.pouringTool.visible=false;this.root.addChild(this.pouringTool);
       if(art[2]){this.orangePhoto=new Sprite(art[2]);this.orangePhoto.anchor.set(.499,.731);this.orangePhoto.width=92;this.orangePhoto.height=92;this.orangePhoto.position.set(c.x+18,c.y+9);this.root.addChild(this.orangePhoto);}
 
+      const toolKinds=['stir','shake','foam','strain'] as const;
+      const toolArt=await Promise.all(toolKinds.map(kind=>Assets.load<Texture>(`./assets/workbench/tool-${kind}.webp`).catch(()=>null)));
+      if(this.disposed)return;
+      toolArt.forEach((texture,index)=>{if(texture)this.toolTextures[toolKinds[index]]=texture;});
+      this.actionTool=new Sprite(Texture.EMPTY);this.actionTool.visible=false;this.root.addChild(this.actionTool);
+      const garnishKinds=['lime','lemon','mint','beans'];
+      const garnishArt=await Promise.all(garnishKinds.map(kind=>Assets.load<Texture>(`./assets/workbench/${kind==='lime'||kind==='lemon'?'garnish':'ingredient'}-${kind}.webp`).catch(()=>null)));
+      if(this.disposed)return;
+      garnishArt.forEach((texture,index)=>{if(texture){const sprite=new Sprite(texture);sprite.anchor.set(.5);sprite.visible=false;this.garnishPhotos[garnishKinds[index]]=sprite;this.root.addChild(sprite);}});
       this.ready=true;this.sync(this.state,true);this.lastTick=performance.now();
       this.app.ticker.add(this.tick);this.onReady();
     }catch(e){console.warn('Drink stage unavailable, using visual fallback.',e);if(!this.disposed)this.onFailure();}
@@ -144,6 +153,7 @@ export class DrinkEngine {
   }
   setPour(state:PourState|null){this.pourState=state;}
   setStir(value:boolean){this.stirring=value;}
+  setTechnique(kind:Technique|null){this.activeTechnique=kind;}
   setQuality(q:string,reduced=false){this.quality=q;this.reduced=reduced;}
   impulse(nx:number,ny:number,dx:number,dy:number){if(this.reduced)return;const c=this.cup;const x=(nx*W-c.x)/c.w*this.field.width,y=(ny*H-c.y)/c.h*this.field.height;this.field.swirl(x,y,Math.min(1.5,Math.hypot(dx,dy)*12)*Math.sign(dx||1));this.wave=3;}
   private tick=()=>{
@@ -170,7 +180,7 @@ export class DrinkEngine {
     const milk=['milk','oat','coconut'].reduce((n,id)=>n+(this.state.composition[id]??0),0),espresso=this.state.composition.espresso??0;
     this.coffeeCloud.visible=milk>0&&espresso>0&&this.coffeeCloud.texture!==Texture.EMPTY;
     if(this.coffeeCloud.visible){this.coffeeCloud.position.set(c.x-c.w*.2+Math.sin(this.time*.4)*2,surface+2);this.coffeeCloud.width=c.w*1.4;this.coffeeCloud.height=Math.max(10,c.y+c.h-surface-5);this.coffeeCloud.alpha=Math.min(.92,espresso/25)*(1-this.state.mixing);}
-    this.wave*=.88;this.drawSurface(surface);this.drawStream(surface);
+    this.wave*=.88;this.drawSurface(surface);this.drawStream(surface);this.drawActionTool();
   };
   private drawPixels(){
     const f=this.field,p=this.image.data;
@@ -208,18 +218,47 @@ export class DrinkEngine {
     g.ellipse(sourceX+6,sourceY-8,23,14).fill({color:i.color,alpha:.9}).stroke({width:1,color:0xf4f3e9,alpha:.65});
     g.moveTo(sourceX-20,sourceY-15).lineTo(sourceX+25,sourceY-21).lineTo(sourceX+26,sourceY+2).lineTo(sourceX-4,sourceY+12).stroke({width:1.4,color:0xf4f3e9,alpha:.65});
   }
+  private drawActionTool(){
+    const tool=this.actionTool;if(!tool)return;
+    const kind=this.activeTechnique,texture=kind?this.toolTextures[kind]:null;
+    tool.visible=!!texture;
+    const shaking=kind==='shake'&&!!texture;
+    this.contents.visible=!this.cup.opaque&&!shaking;
+    if(this.glass)this.glass.visible=!shaking;
+    this.ceramicSurface.visible=!shaking;
+    this.garnish.visible=!shaking;
+    if(shaking)Object.values(this.garnishPhotos).forEach(sprite=>{sprite.visible=false;});
+    else this.drawGarnish();
+    if(this.orangePhoto)this.orangePhoto.visible=!shaking&&(this.state.composition.citrus??0)>0&&['tequila-sunrise','negroni','old-fashioned','sidecar','orange-coffee','sunset-coast'].includes(this.recipe.id);
+    if(!texture)return;
+    const c=this.cup;tool.texture=texture;tool.anchor.set(.5,.5);
+    if(shaking){tool.width=300;tool.height=350;tool.position.set(220+(this.reduced?0:Math.sin(this.time*19)*14),260);tool.rotation=this.reduced?-.25:Math.sin(this.time*19)*.2-.25;}
+    else{tool.width=190;tool.height=240;tool.position.set(c.x+c.w*.6+(this.reduced?0:Math.sin(this.time*5)*7),c.y-38);tool.rotation=kind==='strain'?-.35:this.reduced?-.2:Math.sin(this.time*5)*.12-.2;}
+  }
   private drawGarnish(){
     const g=this.garnish.clear(),c=this.cup;
     if((this.state.composition.salt??0)>0||(this.recipe.id==='sidecar'&&(this.state.composition.sugar??0)>0)){g.ellipse(c.x+c.w/2,c.y,c.w/2,c.rimDepth).stroke({color:0xfffaf1,width:3,alpha:.9});for(let n=0;n<32;n++){const a=n/32*Math.PI*2;g.circle(c.x+c.w/2+Math.cos(a)*c.w/2,c.y+Math.sin(a)*c.rimDepth,1.2).fill(0xfffcf6);}}
+    for(const sprite of Object.values(this.garnishPhotos))sprite.visible=false;
+    const lime=['gin-tonic','mojito','margarita','daiquiri'].includes(this.recipe.id);
+    const citrus=this.garnishPhotos[lime?'lime':'lemon'];
+    const mint=this.garnishPhotos.mint,beans=this.garnishPhotos.beans;
+    if(mint&&(this.state.composition.mint??0)>0){mint.visible=true;mint.width=100;mint.height=100;mint.position.set(c.x+c.w*.8,c.y+9);mint.rotation=.25;}
+    if(beans&&(this.state.composition.beans??0)>0){beans.visible=true;beans.width=65;beans.height=65;beans.position.set(c.x+c.w*.5,c.y+26);}
     const orange=['tequila-sunrise','negroni','old-fashioned','sidecar','orange-coffee','sunset-coast'].includes(this.recipe.id);
     if(this.orangePhoto)this.orangePhoto.visible=(this.state.composition.citrus??0)>0&&orange;
-    if((this.state.composition.citrus??0)>0&&(!this.orangePhoto||!orange)){const x=c.x+c.w*.18,y=c.y+5;const lime=['gin-tonic','mojito','margarita','daiquiri'].includes(this.recipe.id);g.circle(x,y,28).fill(lime?0x789744:0xe7c34a).circle(x,y,23).fill(lime?0xd4e59a:0xffed9c).circle(x,y,20).fill(lime?0xadc96d:0xf1da69);for(let j=0;j<8;j++){const a=j*Math.PI/4;g.moveTo(x,y).lineTo(x+Math.cos(a)*20,y+Math.sin(a)*20).stroke({color:0xffe0a4,width:1});}}
-    if((this.state.composition.mint??0)>0){for(let j=0;j<3;j++)g.ellipse(c.x+c.w*.78+j*8,c.y+17-j*7,9,17).fill({color:0x658162,alpha:.9});}
-    if((this.state.composition.beans??0)>0){for(let j=0;j<Math.min(12,Math.floor(this.state.composition.beans??0));j++)g.ellipse(c.x+c.w*.4+j*13,c.y+40,5,8).fill(0x5d3824);}
+    if(citrus&&!orange&&(this.state.composition.citrus??0)>0){citrus.visible=true;citrus.width=82;citrus.height=82;citrus.position.set(c.x+22,c.y+6);citrus.rotation=-.12;}
+    if((this.state.composition.citrus??0)>0&&(!this.orangePhoto||!orange)&&(!citrus||orange)){const x=c.x+c.w*.18,y=c.y+5;const lime=['gin-tonic','mojito','margarita','daiquiri'].includes(this.recipe.id);g.circle(x,y,28).fill(lime?0x789744:0xe7c34a).circle(x,y,23).fill(lime?0xd4e59a:0xffed9c).circle(x,y,20).fill(lime?0xadc96d:0xf1da69);for(let j=0;j<8;j++){const a=j*Math.PI/4;g.moveTo(x,y).lineTo(x+Math.cos(a)*20,y+Math.sin(a)*20).stroke({color:0xffe0a4,width:1});}}
+    if(!mint&&(this.state.composition.mint??0)>0){for(let j=0;j<3;j++)g.ellipse(c.x+c.w*.78+j*8,c.y+17-j*7,9,17).fill({color:0x658162,alpha:.9});}
+    if(!beans&&(this.state.composition.beans??0)>0){for(let j=0;j<Math.min(12,Math.floor(this.state.composition.beans??0));j++)g.ellipse(c.x+c.w*.4+j*13,c.y+40,5,8).fill(0x5d3824);}
   }
   async capture():Promise<Blob>{
     if(!this.ready)throw new Error('画面正在准备');
-    const canvas=this.app.renderer.extract.canvas({target:this.app.stage,resolution:2});
+    const technique=this.activeTechnique,pour=this.pourState;
+    this.activeTechnique=null;this.pourState=null;
+    this.drawActionTool();this.drawStream(vesselSurfaceY(this.cup,occupiedVolume(this.state),this.recipe.capacity));
+    const canvas=(()=>{try{return this.app.renderer.extract.canvas({target:this.app.stage,resolution:2});}
+      finally{this.activeTechnique=technique;this.pourState=pour;}})();
+
     return new Promise((resolve,reject)=>(canvas as HTMLCanvasElement).toBlob(blob=>blob?resolve(blob):reject(new Error('无法生成图片')),'image/png'));
   }
   destroy(){this.disposed=true;if(this.initialized){this.app.ticker.remove(this.tick);this.app.destroy(true,{children:true});}Matter.Engine.clear(this.physics);this.texture.destroy(true);}
