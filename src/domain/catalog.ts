@@ -44,6 +44,7 @@ const raw: Array<[string, string, string, IngredientCategory, string, number, nu
   ['berry','莓果糖浆','BERRY','syrup','#913551',0.96,1.2,'bottle'],
   ['chocolate','巧克力酱','CHOCOLATE','syrup','#4b2c20',1,1.26,'bottle'],
   ['bitters','芳香苦精','BITTERS','syrup','#875126',0.75,1.04,'bottle','dash'],
+  ['salt','盐','SALT','extra','#f5f1e7',0.6,1.1,'sugar','份'],
   ['ice','冰块','ICE','extra','#dbe8e6',0.35,0.92,'ice','份'],
   ['mint','薄荷','MINT','extra','#58785a',1,0.4,'mint','份'],
   ['citrus','柑橘片','CITRUS','extra','#f5a12b',1,0.6,'citrus','份'],
@@ -61,8 +62,14 @@ export interface Recipe {
 }
 function recipe(id:string,name:string,en:string,family:Family,vessel:Vessel,composition:Record<string,number>,techniques:Technique[],description:string,notes:string,hero:Recipe['hero'],special=false):Recipe {
   if(techniques.includes('shake')&&!composition.ice)composition={...composition,ice:2};
+  const garnishes:Record<string,Record<string,number>>={
+    'tequila-sunrise':{citrus:1},'gin-tonic':{citrus:1},'daiquiri':{citrus:1},'margarita':{salt:1,citrus:1},'whiskey-sour':{citrus:1},'old-fashioned':{citrus:1},'negroni':{citrus:1},'sidecar':{sugar:1,citrus:1},'espresso-martini':{beans:3},'orange-coffee':{citrus:1},'sunset-coast':{citrus:1},'island-blue':{citrus:1},
+  };
+  const garnish=garnishes[id]??{};
   const steps:RecipeStep[] = Object.entries(composition).map(([ingredientId,amount])=>({kind:'add',ingredientId,amount,label:`加入${ingredientById[ingredientId].name}`}));
   for(const kind of techniques) steps.push({kind,label:({stir:'缓缓搅拌，让风味融合',shake:'摇和，让原料充分融合',foam:'打出细腻奶泡',strain:'滤入成品杯',garnish:'为这杯添一份装饰'})[kind]});
+  for(const [ingredientId,amount]of Object.entries(garnish)){const step:RecipeStep={kind:'add',ingredientId,amount,label:ingredientId==='salt'?'杯口点缀盐边':ingredientId==='sugar'?'杯口点缀糖边':`装饰${ingredientById[ingredientId].name}`};if(ingredientId==='salt'||ingredientId==='sugar')steps.unshift(step);else steps.push(step);}
+  composition={...composition,...garnish};
   const liquid=Object.entries(composition).reduce((n,[key,value])=>n+(ingredientById[key].unit==='ml'?value:0),0);
   return {id,name,en,family,vessel,composition,techniques,description,notes,hero,special,minutes:techniques.includes('shake')?3:2,capacity:Math.max(vessel==='espresso'?70:250,Math.ceil((liquid+75)/50)*50),steps,color:({latte:'#c59163',sunset:'#df7a37',dark:'#613f2c',blue:'#4591ab',cream:'#ddc5a3',amber:'#b37b3b'})[hero]};
 }

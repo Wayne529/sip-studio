@@ -11,7 +11,7 @@ export async function captureFallback(recipe:Recipe,session:Session):Promise<Blo
   await image.decode().catch(()=>{});
   const drawFrame=()=>{
     if(image.naturalWidth){
-      if(c.coffeeCup)ctx.drawImage(image,0,0,440,500);
+      if(c.asset.endsWith('.svg'))ctx.drawImage(image,0,0,440,500);
       else {const box=recipe.vessel==='tall'||recipe.vessel==='coupe'?{x:.331,y:.117,w:.336,h:.747}:{x:.203,y:.19,w:.6,h:.63};const w=c.w/box.w,h=c.h/box.h;ctx.drawImage(image,c.x-box.x*w,c.y-box.y*h,w,h);}
     }
   };
@@ -19,7 +19,7 @@ export async function captureFallback(recipe:Recipe,session:Session):Promise<Blo
   if(liquidVolume(session)>0){
     ctx.save();
     if(c.opaque){ctx.beginPath();ctx.ellipse(c.x+c.w/2,c.y,c.w/2-9,c.rimDepth-6,0,0,Math.PI*2);ctx.clip();}
-    else if(c.coffeeCup)ctx.clip(new Path2D(cupInteriorPath(c)));
+    else if(c.coffeeCup||recipe.vessel==='coupe')ctx.clip(new Path2D(cupInteriorPath(c)));
     else{ctx.beginPath();ctx.roundRect(c.x,c.y,c.w,c.h,c.round);ctx.clip();}
     const gradient=ctx.createLinearGradient(0,c.opaque?c.y-20:y,0,c.y+c.h);
     entries.forEach(([id],n)=>gradient.addColorStop(n/Math.max(1,entries.length-1),ingredientById[id].color));

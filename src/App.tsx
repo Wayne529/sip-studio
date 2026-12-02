@@ -9,8 +9,6 @@ import { db, type SavedDrink } from './storage/database';
 import { IngredientArt } from './components/IngredientArt';
 import { HoldButton } from './components/HoldButton';
 import { AutoMixPanel } from './components/AutoMixPanel';
-import { CoffeeCupArt } from './components/CoffeeCupArt';
-import { vesselGeometry } from './render/vessel';
 import { useAutoMix } from './hooks/useAutoMix';
 import { autoStepDuration } from './domain/autoMix';
 import type { StageHandle } from './components/DrinkStage';
@@ -26,10 +24,7 @@ function SoundButton(){const sound=useAtelier(s=>s.sound);return <button classNa
 function Brand(){return <span className="wordmark">杯中漫游<span className="wordmark-en">SIP STUDIO</span></span>;}
 function BottomNav(){const location=useLocation(),navigate=useNavigate();const collection=['/collection','/saved','/result'].includes(location.pathname);return <nav className="bottom-nav" aria-label="主导航"><button className={!collection?'is-current':''} onClick={()=>navigate('/')}><BookOpen/><span>饮品书</span></button><button onClick={()=>navigate('/workbench')}><Wine/><span>吧台</span></button><button className={collection?'is-current':''} onClick={()=>navigate('/collection')}><Bookmark/><span>我的配方</span></button></nav>;}
 function RecipeArt({recipe,small=false}:{recipe:Recipe;small?:boolean}){
-  if(vesselGeometry(recipe.vessel).coffeeCup)return <div className={'recipe-art art-coffee-cup '+(small?'art-small':'')}><CoffeeCupArt recipe={recipe}/></div>;
-  const thumbnail=recipe.id==='iced-americano'?'thumb-americano':['flat-white','cappuccino','latte'].includes(recipe.id)?'thumb-flatwhite':null;
-  const isPhoto=recipe.hero==='latte'||recipe.hero==='sunset'||!!thumbnail;
-  return <div className={'recipe-art '+(small?'art-small ':'')+'art-'+recipe.hero}>{isPhoto?<img src={thumbnail?`./assets/${thumbnail}.webp`:recipe.hero==='latte'?'./assets/latte-hero.webp':'./assets/sunset-hero.webp'} alt={recipe.name} loading={small?'lazy':'eager'}/>:<div className={'mini-drink mini-'+recipe.vessel} style={{'--drink-color':recipe.color} as React.CSSProperties}><span className="mini-liquid"/><span className="mini-foam"/><i/><b/></div>}</div>;
+  return <div className={'recipe-art '+(small?'art-small ':'')+'art-'+recipe.hero}><img src={`./assets/drinks/${recipe.id}.webp`} alt={recipe.name} loading={small?'lazy':'eager'}/></div>;
 }
 function TitleBar({title,onBack,children}:{title:string;onBack:()=>void;children?:React.ReactNode}){return <header className="title-bar"><button className="icon-button" aria-label="返回" onClick={onBack}><ChevronLeft size={23}/></button><h1>{title}</h1><div className="title-actions">{children??<SoundButton/>}</div></header>;}
 function Sheet({title,onClose,children}:{title:string;onClose:()=>void;children:React.ReactNode}){return <motion.div className="modal-backdrop" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} onClick={onClose}><motion.section role="dialog" aria-modal="true" aria-label={title} className="sheet" initial={{y:32,opacity:0}} animate={{y:0,opacity:1}} exit={{y:32,opacity:0}} transition={{duration:.2}} onClick={e=>e.stopPropagation()}><header><h2>{title}</h2><button className="icon-button" onClick={onClose} aria-label="关闭"><X size={21}/></button></header>{children}</motion.section></motion.div>;}

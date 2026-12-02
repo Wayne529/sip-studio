@@ -8,7 +8,8 @@ export function vesselGeometry(vessel:Vessel):VesselGeometry {
   if(vessel==='mug')return {x:100,y:150,w:220,h:245,round:27,rimDepth:20,coffeeCup:true,opaque:false,asset:'empty-coffee-mug.svg'};
   if(vessel==='ceramic')return {x:85,y:210,w:250,h:175,round:40,rimDepth:25,coffeeCup:true,opaque:true,asset:'empty-coffee-cup.svg'};
   if(vessel==='espresso')return {x:123,y:257,w:174,h:128,round:30,rimDepth:19,coffeeCup:true,opaque:true,asset:'empty-espresso-cup.svg'};
-  return ['tall','coupe'].includes(vessel)
+  if(vessel==='coupe')return {x:90,y:175,w:260,h:130,round:40,rimDepth:22,coffeeCup:false,opaque:false,asset:'empty-coupe.svg'};
+  return vessel==='tall'
     ?{x:137,y:60,w:166,h:380,round:16,rimDepth:12,coffeeCup:false,opaque:false,asset:'empty-highball.webp'}
     :{x:90,y:120,w:260,h:290,round:28,rimDepth:18,coffeeCup:false,opaque:false,asset:'empty-tumbler.webp'};
 }

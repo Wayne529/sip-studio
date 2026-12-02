@@ -35,8 +35,8 @@ export class DrinkEngine {
       const c=this.cup;
       const shadow=new Graphics().ellipse(W/2,c.y+c.h+11,c.w*.61,13).fill({color:this.family==='coffee'?0x77644c:0x080f0b,alpha:.12});
       const coaster=new Graphics().ellipse(W/2,c.y+c.h+10,c.w*.64,16).fill({color:this.family==='coffee'?0xdcd4c4:0x485044,alpha:.45}).ellipse(W/2,c.y+c.h+5,c.w*.64,13).fill({color:this.family==='coffee'?0xebe4d6:0x3a443a,alpha:.8});
-      if(!c.coffeeCup)this.root.addChild(shadow,coaster);
-      if(c.coffeeCup)this.mask.svg(`<svg><path d="${cupInteriorPath(c)}" fill="#fff"/></svg>`);
+      if(!c.asset.endsWith('.svg'))this.root.addChild(shadow,coaster);
+      if(c.coffeeCup||this.recipe.vessel==='coupe')this.mask.svg(`<svg><path d="${cupInteriorPath(c)}" fill="#fff"/></svg>`);
       else this.mask.roundRect(c.x,c.y,c.w,c.h,c.round).fill(0xffffff);
       this.liquid.texture=this.texture;this.liquid.position.set(c.x,c.y);this.liquid.width=c.w;this.liquid.height=c.h;
       this.coffeeCloud.visible=false;
@@ -50,7 +50,7 @@ export class DrinkEngine {
         if(this.disposed)return;
         this.glass=new Sprite(tex);
         const box=tall?{x:.331,y:.117,w:.336,h:.747}:{x:.203,y:.19,w:.6,h:.63};
-        if(c.coffeeCup){this.glass.width=W;this.glass.height=H;}
+        if(c.asset.endsWith('.svg')){this.glass.width=W;this.glass.height=H;}
         else{this.glass.width=c.w/box.w;this.glass.height=c.h/box.h;this.glass.x=c.x-box.x*this.glass.width;this.glass.y=c.y-box.y*this.glass.height;this.glass.alpha=this.family==='coffee'?.64:.69;}
         this.root.addChild(this.glass);
       }catch{
@@ -194,7 +194,9 @@ export class DrinkEngine {
     }
     g.ellipse(center,y,width/2,Math.max(4,c.round*.32)).fill({color:0xffffff,alpha:.08}).stroke({width:1,color:0xffffff,alpha:.3});
     if(!this.reduced&&this.wave>.1){for(let n=0;n<2;n++)g.ellipse(center,y+Math.sin(this.time*5)*this.wave,width*(.24+n*.15),3+n*2).stroke({width:1,color:0xffffff,alpha:.08*this.wave});}
-    if(this.state.foam>0)this.foam.ellipse(center,y-4,width/2,9+this.state.foam*13).fill({color:0xf3e9d7,alpha:.97});
+    const crema=this.recipe.id==='espresso-martini'&&(this.state.techniques.shake??0)>=3;
+    const foamLevel=crema?Math.max(.2,this.state.foam):this.state.foam;
+    if(foamLevel>0)this.foam.ellipse(center,y-4,width/2,9+foamLevel*13).fill({color:crema?0xcba67c:0xf3e9d7,alpha:.97});
   }
   private drawStream(surface:number){
     const g=this.stream.clear();if(this.pouringTool)this.pouringTool.visible=false;if(!this.pourState||occupiedVolume(this.state)>=this.recipe.capacity)return;
@@ -208,10 +210,12 @@ export class DrinkEngine {
   }
   private drawGarnish(){
     const g=this.garnish.clear(),c=this.cup;
-    if(this.orangePhoto)this.orangePhoto.visible=(this.state.composition.citrus??0)>0||this.recipe.hero==='sunset';
-    if((this.state.composition.citrus??0)>0&&!this.orangePhoto){const x=c.x+c.w*.18,y=c.y+5;g.circle(x,y,28).fill(0xee9b2d).circle(x,y,23).fill(0xffce64).circle(x,y,20).fill(0xf0a62c);for(let j=0;j<8;j++){const a=j*Math.PI/4;g.moveTo(x,y).lineTo(x+Math.cos(a)*20,y+Math.sin(a)*20).stroke({color:0xffe0a4,width:1});}}
+    if((this.state.composition.salt??0)>0||(this.recipe.id==='sidecar'&&(this.state.composition.sugar??0)>0)){g.ellipse(c.x+c.w/2,c.y,c.w/2,c.rimDepth).stroke({color:0xfffaf1,width:3,alpha:.9});for(let n=0;n<32;n++){const a=n/32*Math.PI*2;g.circle(c.x+c.w/2+Math.cos(a)*c.w/2,c.y+Math.sin(a)*c.rimDepth,1.2).fill(0xfffcf6);}}
+    const orange=['tequila-sunrise','negroni','old-fashioned','sidecar','orange-coffee','sunset-coast'].includes(this.recipe.id);
+    if(this.orangePhoto)this.orangePhoto.visible=(this.state.composition.citrus??0)>0&&orange;
+    if((this.state.composition.citrus??0)>0&&(!this.orangePhoto||!orange)){const x=c.x+c.w*.18,y=c.y+5;const lime=['gin-tonic','mojito','margarita','daiquiri'].includes(this.recipe.id);g.circle(x,y,28).fill(lime?0x789744:0xe7c34a).circle(x,y,23).fill(lime?0xd4e59a:0xffed9c).circle(x,y,20).fill(lime?0xadc96d:0xf1da69);for(let j=0;j<8;j++){const a=j*Math.PI/4;g.moveTo(x,y).lineTo(x+Math.cos(a)*20,y+Math.sin(a)*20).stroke({color:0xffe0a4,width:1});}}
     if((this.state.composition.mint??0)>0){for(let j=0;j<3;j++)g.ellipse(c.x+c.w*.78+j*8,c.y+17-j*7,9,17).fill({color:0x658162,alpha:.9});}
-    if((this.state.composition.beans??0)>0){for(let j=0;j<3;j++)g.ellipse(c.x+c.w*.4+j*13,c.y+40,5,8).fill(0x5d3824);}
+    if((this.state.composition.beans??0)>0){for(let j=0;j<Math.min(12,Math.floor(this.state.composition.beans??0));j++)g.ellipse(c.x+c.w*.4+j*13,c.y+40,5,8).fill(0x5d3824);}
   }
   async capture():Promise<Blob>{
     if(!this.ready)throw new Error('画面正在准备');

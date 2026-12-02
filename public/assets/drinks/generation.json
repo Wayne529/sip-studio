@@ -1,0 +1,116 @@
+{
+  "generator": "imagegen",
+  "style": "Photorealistic editorial drink photograph on warm ivory background; centered entire vessel, natural light, no text",
+  "assets": [
+    {
+      "recipeId": "gin-tonic",
+      "file": "gin-tonic.webp",
+      "source": "exec-defc8898-fb63-4100-a59d-73b8d59dba20.png"
+    },
+    {
+      "recipeId": "iced-latte",
+      "file": "iced-latte.webp",
+      "source": "exec-c289787d-5165-4e74-bccb-b32d3fa5b7e1.png"
+    },
+    {
+      "recipeId": "iced-americano",
+      "file": "iced-americano.webp",
+      "source": "exec-b7add3f7-9ff7-4087-a7a9-9e2475a48613.png"
+    },
+    {
+      "recipeId": "flat-white",
+      "file": "flat-white.webp",
+      "source": "exec-bdd190f6-f445-42db-b4f8-6ac86bd9ce9e.png"
+    },
+    {
+      "recipeId": "cappuccino",
+      "file": "cappuccino.webp",
+      "source": "exec-5125de4c-e0e1-4844-8ae0-99ac0343711c.png"
+    },
+    {
+      "recipeId": "espresso",
+      "file": "espresso.webp",
+      "source": "exec-e3978356-d9e3-49b0-908e-2c3a194c772d.png"
+    },
+    {
+      "recipeId": "americano",
+      "file": "americano.webp",
+      "source": "exec-bd0f7fbf-fc49-4840-ad81-219264b1469c.png"
+    },
+    {
+      "recipeId": "latte",
+      "file": "latte.webp",
+      "source": "exec-b60d3719-9f7c-4244-bd93-d9f1ad39e160.png"
+    },
+    {
+      "recipeId": "mocha",
+      "file": "mocha.webp",
+      "source": "exec-1cb8ea21-7475-44f8-811d-df6186442c43.png"
+    },
+    {
+      "recipeId": "tequila-sunrise",
+      "file": "tequila-sunrise.webp",
+      "source": "exec-3e4c492e-c53d-4ec2-8e9e-c17d7ecd0c9e.png"
+    },
+    {
+      "recipeId": "mojito",
+      "file": "mojito.webp",
+      "source": "exec-ae3688dc-1444-4a4c-a164-55c572e1981f.png"
+    },
+    {
+      "recipeId": "daiquiri",
+      "file": "daiquiri.webp",
+      "source": "exec-f9c0c644-d492-4ab2-a7a8-3bb5dd830c8b.png"
+    },
+    {
+      "recipeId": "margarita",
+      "file": "margarita.webp",
+      "source": "exec-de0fb27e-ad75-4ceb-bd38-e7b4a3ea7211.png"
+    },
+    {
+      "recipeId": "whiskey-sour",
+      "file": "whiskey-sour.webp",
+      "source": "exec-487d8091-c10c-4ff4-9e34-5c08be89a6a4.png"
+    },
+    {
+      "recipeId": "old-fashioned",
+      "file": "old-fashioned.webp",
+      "source": "exec-ea00243e-b0c3-4c11-bc61-0aaa1eaaacef.png"
+    },
+    {
+      "recipeId": "negroni",
+      "file": "negroni.webp",
+      "source": "exec-2365e02f-b5d4-4e5b-b9f1-37d2688060c3.png"
+    },
+    {
+      "recipeId": "sidecar",
+      "file": "sidecar.webp",
+      "source": "exec-a280e509-e669-416e-8a58-b05455c86f62.png"
+    },
+    {
+      "recipeId": "espresso-martini",
+      "file": "espresso-martini.webp",
+      "source": "exec-6341470b-2d87-49bd-bb29-afe0856bdbd4.png"
+    },
+    {
+      "recipeId": "coconut-cloud",
+      "file": "coconut-cloud.webp",
+      "source": "exec-5d9de5b4-8396-4515-b2d9-15d5d8e2ef14.png"
+    },
+    {
+      "recipeId": "orange-coffee",
+      "file": "orange-coffee.webp",
+      "source": "exec-c0e4db0d-d4c7-4694-b162-d517d6ab6f6f.png"
+    },
+    {
+      "recipeId": "sunset-coast",
+      "file": "sunset-coast.webp",
+      "source": "exec-67303fd5-9d60-47b9-b976-f21b1ffbd5bc.png"
+    },
+    {
+      "recipeId": "island-blue",
+      "file": "island-blue.webp",
+      "source": "exec-c7210340-c0ee-4c3d-b403-c09b83623ed4.png"
+    }
+  ]
+}
