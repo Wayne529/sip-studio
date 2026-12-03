@@ -51,7 +51,7 @@ export class DrinkEngine {
         if(this.disposed)return;
         this.glass=new Sprite(tex);
         const box=tall?{x:.331,y:.117,w:.336,h:.747}:{x:.203,y:.19,w:.6,h:.63};
-        if(c.artBox||c.asset.endsWith('.svg')){const art=vesselArtworkRect(c);this.glass.width=art.w;this.glass.height=art.h;this.glass.position.set(art.x,art.y);if(!c.opaque)this.glass.alpha=.64;if(c.coffeeCup&&!c.opaque){this.glass.blendMode='multiply';this.glass.alpha=.85;}}
+        if(c.artBox||c.asset.endsWith('.svg')){const art=vesselArtworkRect(c);this.glass.width=art.w;this.glass.height=art.h;this.glass.position.set(art.x,art.y);if(!c.opaque)this.glass.alpha=.64;}
         else{this.glass.width=c.w/box.w;this.glass.height=c.h/box.h;this.glass.x=c.x-box.x*this.glass.width;this.glass.y=c.y-box.y*this.glass.height;this.glass.alpha=this.family==='coffee'?.64:.69;}
         this.root.addChild(this.glass);
       }catch{

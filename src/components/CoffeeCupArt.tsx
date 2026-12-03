@@ -12,7 +12,7 @@ export function CoffeeCupArt({recipe,session}:{recipe:Recipe;session?:Session}){
   for(const[key,amount]of entries){const ing=ingredientById[key],w=amount*ing.opacity;weight+=w;for(let n=0;n<3;n++)rgb[n]+=parseInt(ing.color.slice(1+n*2,3+n*2),16)*w;}
   const color=`rgb(${rgb.map(n=>Math.round(n/Math.max(weight,.001))).join(',')})`;
   const art=vesselArtworkRect(c);
-  const frame=<image href={'./assets/'+c.asset} x={art.x} y={art.y} width={art.w} height={art.h} style={{mixBlendMode:c.coffeeCup&&!c.opaque?'multiply':undefined}} opacity={c.opaque?1:c.coffeeCup?.85:.64} preserveAspectRatio="none"/>;
+  const frame=<image href={'./assets/'+c.asset} x={art.x} y={art.y} width={art.w} height={art.h} opacity={c.opaque?1:.64} preserveAspectRatio="none"/>;
   return <svg className="coffee-cup-art" viewBox="0 0 440 500" role="img" aria-label={`${recipe.name}${c.coffeeCup?'咖啡杯':'酒杯'}`}>
     <defs><clipPath id={id+'-cup'}>{c.opaque?<ellipse cx={c.x+c.w/2} cy={c.y} rx={c.w/2-9} ry={c.rimDepth-6}/>:<path d={cupInteriorPath(c)}/>}</clipPath>
       <linearGradient id={id+'-liquid'} x1="0" y1="0" x2="0" y2="1">{(entries.length>1?entries:[...entries,...entries]).map(([key],n,all)=><stop key={n} offset={`${n/Math.max(1,all.length-1)*100}%`} stopColor={ingredientById[key].color}/>)}</linearGradient></defs>

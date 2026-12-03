@@ -85,3 +85,8 @@
 @media(max-width:600px){.featured-stage>.art-coffee-cup{width:84%;right:-42px;top:-10px;height:124%}.detail-hero .coffee-cup-art{width:340px;height:360px}}
 
 .tools-grid .tool-photo{width:56px;height:64px;object-fit:contain;pointer-events:none;-webkit-user-drag:none}.tools-grid button{min-height:108px}.photo-ingredient{pointer-events:none;-webkit-user-drag:none}
+
+/* Clear vessels stay light even in the evening workbench. */
+.dark-stage{background:radial-gradient(ellipse at 50% 42%,#fffdf8 0%,#f5f1e8 68%,#eee9de 100%);border-radius:16px;isolation:isolate}
+.dark-stage .pixi-host canvas{filter:none}
+.dark-stage .stage-state,.dark-stage .vessel-note{color:#737265;border-color:#bdb6a5}

@@ -27,6 +27,6 @@ export async function captureFallback(recipe:Recipe,session:Session):Promise<Blo
     if(session.foam>0){ctx.fillStyle='#f4e9d7';ctx.beginPath();ctx.ellipse(c.x+c.w/2,c.opaque?c.y+3:y,c.w*.44,c.opaque?c.rimDepth-8:10+session.foam*12,0,0,Math.PI*2);ctx.fill();}
     ctx.restore();
   }
-  if(!c.opaque){ctx.save();ctx.globalAlpha=c.coffeeCup?.85:.64;if(c.coffeeCup)ctx.globalCompositeOperation='multiply';drawFrame();ctx.restore();}
+  if(!c.opaque){ctx.save();ctx.globalAlpha=.64;drawFrame();ctx.restore();}
   return new Promise<Blob>((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('导出失败')),'image/png'));
 }
