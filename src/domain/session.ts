@@ -1,5 +1,8 @@
 import { ingredientById, recipeById, type Recipe, type Technique } from './catalog';
 
+export const ICE_VOLUME=8;
+export function remainingIceCapacity(s:Session,capacity:number):number{return Math.max(0,Math.floor((capacity-occupiedVolume(s))/ICE_VOLUME));}
+
 export type Mode='guided'|'challenge'|'free';
 export interface Addition { id:string; amount:number; gentle:boolean; at:number; }
 export interface Session {
@@ -13,7 +16,7 @@ export function createSession(recipe:Recipe,mode:Mode='guided'):Session {
 export function liquidVolume(s:Session):number {
   return Object.entries(s.composition).reduce((n,[id,amount])=>n+(ingredientById[id]?.unit==='ml'?amount:0),0);
 }
-export function occupiedVolume(s:Session):number { return liquidVolume(s)+(s.composition.ice??0)*16+s.foam*15; }
+export function occupiedVolume(s:Session):number { return liquidVolume(s)+(s.composition.ice??0)*ICE_VOLUME+s.foam*15; }
 export function pourAmount(rate:number,seconds:number,remaining:number):number {
   if(!Number.isFinite(seconds)||seconds<0||!Number.isFinite(rate)||rate<0)return 0;
   return Math.max(0,Math.min(rate*seconds,remaining));
@@ -22,7 +25,7 @@ export function addIngredient(s:Session,id:string,requested:number,capacity:numb
   const ingredient=ingredientById[id];
   if(!ingredient||!Number.isFinite(requested)||requested<=0)return s;
   if(s.activeVessel==='shaker'&&['soda','tonic'].includes(id))return s;
-  const amount=ingredient.unit==='ml'?Math.min(requested,Math.max(0,capacity-occupiedVolume(s))):Math.min(requested,id==='ice'?Math.max(0,Math.floor((capacity-occupiedVolume(s))/16)):12-(s.composition[id]??0));
+  const amount=ingredient.unit==='ml'?Math.min(requested,Math.max(0,capacity-occupiedVolume(s))):Math.min(id==='ice'?Math.floor(requested):requested,id==='ice'?remainingIceCapacity(s,capacity):12-(s.composition[id]??0));
   if(amount<=0)return s;
   const next={...s,composition:{...s.composition,[id]:(s.composition[id]??0)+amount},additions:[...s.additions,{id,amount,gentle:s.gentle,at:Date.now()}]};
   if(next.additions.length>180) next.additions=next.additions.slice(-180);
@@ -37,7 +40,7 @@ export function applyTechnique(s:Session,kind:Technique,seconds:number=1):Sessio
     const hasMilk=['milk','oat','coconut'].some(id=>(s.composition[id]??0)>0);
     if(!hasMilk)return s;
     const capacity=recipeById[s.recipeId].capacity;
-    const roomForFoam=Math.max(0,(capacity-liquidVolume(s)-(s.composition.ice??0)*16)/15);
+    const roomForFoam=Math.max(0,(capacity-liquidVolume(s)-(s.composition.ice??0)*ICE_VOLUME)/15);
     return {...s,techniques,foam:Math.min(1,roomForFoam,s.foam+duration*0.18)};
   }
   if(kind==='strain') {

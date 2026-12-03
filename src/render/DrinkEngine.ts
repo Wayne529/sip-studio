@@ -2,6 +2,7 @@ import { Application, Assets, Container, Graphics, Sprite, Texture, CanvasSource
 import Matter from 'matter-js';
 import { ingredientById, type Recipe, type Technique } from '../domain/catalog';
 import { liquidVolume, occupiedVolume, type Session } from '../domain/session';
+import { createIceBody,iceWalls,applyIceLiquidForces } from './icePhysics';
 import { FluidField } from './FluidField';
 import { vesselGeometry, vesselFill, vesselSurfaceY, cupInteriorPath, vesselArtworkRect } from './vessel';
 
@@ -13,7 +14,7 @@ export class DrinkEngine {
   private pixels=document.createElement('canvas');private context:CanvasRenderingContext2D;private image:ImageData;
   private texture:Texture;private liquid=new Sprite();private coffeeCloud=new Sprite();private surface=new Graphics();private stream=new Graphics();private mask=new Graphics();
   private root=new Container();private contents=new Container();private mouthMask=new Graphics();private iceLayer=new Container();private foam=new Graphics();private ceramicSurface=new Graphics();private garnish=new Graphics();private glass?:Sprite;private pouringTool?:Sprite;private orangePhoto?:Sprite;private toolTextures:Record<string,Texture>={};private garnishPhotos:Record<string,Sprite>={};
-  private physics=Matter.Engine.create({gravity:{x:0,y:1,scale:.0007}});private iceBodies:Matter.Body[]=[];private iceDrawings:Container[]=[];private iceTexture?:Texture;
+  private physics=Matter.Engine.create({gravity:{x:0,y:1,scale:.001},positionIterations:10,velocityIterations:8});private iceBodies:Matter.Body[]=[];private iceDrawings:Container[]=[];private iceTexture?:Texture;
   private state:Session;private previous:Record<string,number>={};private previousTotal=0;
   private cup=vesselGeometry('short');private pourState:PourState|null=null;private stirred=0;private stirring=false;private activeTechnique:Technique|null=null;private actionTool?:Sprite;
   private time=0;private lastTick=0;private accumulator=0;private physicsTime=0;private disposed=false;private ready=false;private initialized=false;private quality='medium';private reduced=false;
@@ -82,7 +83,7 @@ export class DrinkEngine {
       this.app.ticker.add(this.tick);this.onReady();
     }catch(e){console.warn('Drink stage unavailable, using visual fallback.',e);if(!this.disposed)this.onFailure();}
   }
-  private makeWalls(){const c=this.cup;Matter.Composite.add(this.physics.world,[Matter.Bodies.rectangle(c.x-10,c.y+c.h/2,20,c.h+100,{isStatic:true}),Matter.Bodies.rectangle(c.x+c.w+10,c.y+c.h/2,20,c.h+100,{isStatic:true}),Matter.Bodies.rectangle(c.x+c.w/2,c.y+c.h+14,c.w,25,{isStatic:true})]);}
+  private makeWalls(){Matter.Composite.add(this.physics.world,iceWalls(this.cup));}
   sync(state:Session,force=false){
     const old=this.state;this.state=state;if(!this.ready)return;
     const total=liquidVolume(state),c=this.cup;
@@ -135,10 +136,10 @@ export class DrinkEngine {
     this.previous={...state.composition};this.previousTotal=total;
     const ice=Math.max(0,Math.floor(state.composition.ice??0));
     while(this.iceBodies.length>ice){Matter.Composite.remove(this.physics.world,this.iceBodies.pop()!);this.iceDrawings.pop()!.destroy();}
+    let batchIndex=0;
     while(this.iceBodies.length<ice){
-      const n=this.iceBodies.length,size=48+((state.seed+n*7)%12);
-      const b=Matter.Bodies.rectangle(c.x+c.w*.25+(n%2)*c.w*.4,c.y-20-n*42,size,size,{chamfer:{radius:7},restitution:.18,friction:.08,frictionAir:.025,density:.0007});
-      Matter.Body.setAngle(b,.2+n*.58);Matter.Composite.add(this.physics.world,b);this.iceBodies.push(b);
+      const n=this.iceBodies.length,{body:b,size}=createIceBody(c,this.recipe.capacity,n,batchIndex++,state.seed);
+      Matter.Composite.add(this.physics.world,b);this.iceBodies.push(b);
       let iceGraphic:Container;
       if(this.iceTexture){const sprite=new Sprite(this.iceTexture);sprite.anchor.set(.5,.506);sprite.width=size/.7;sprite.height=size/.7;sprite.alpha=.72;iceGraphic=sprite;}
       else iceGraphic=new Graphics().roundRect(-size/2,-size/2,size,size,7).fill({color:0xe8f1ef,alpha:.18}).stroke({width:1.3,color:0xf8fffa,alpha:.72}).moveTo(-size/2+6,-size/2+9).lineTo(size/2-10,-size/2+6).lineTo(size/2-5,size/2-12).stroke({width:2,color:0xffffff,alpha:.55});
@@ -172,7 +173,7 @@ export class DrinkEngine {
     }
     this.physicsTime+=dt;
     while(this.physicsTime>=1/60){
-      this.iceBodies.forEach((body,n)=>{const depth=Math.max(0,Math.min(1,(body.position.y+20-surface)/40));if(depth>0)Matter.Body.applyForce(body,body.position,{x:(this.stirring?Math.sin(this.time*2+n)*.0002:0)-body.velocity.x*.000015,y:-body.mass*.0007*1.17*depth-body.velocity.y*.00002});});
+      this.iceBodies.forEach((body,n)=>applyIceLiquidForces(body,surface,liquidVolume(this.state)>0,this.physics.gravity.scale,this.stirring,this.time,n));
       Matter.Engine.update(this.physics,1000/60);this.physicsTime-=1/60;
     }
     this.iceBodies.forEach((body,i)=>{this.iceDrawings[i].position.set(body.position.x,body.position.y);this.iceDrawings[i].rotation=body.angle;});

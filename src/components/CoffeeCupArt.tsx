@@ -1,12 +1,12 @@
 import { useId } from 'react';
 import { ingredientById, type Recipe } from '../domain/catalog';
-import { occupiedVolume, type Session } from '../domain/session';
+import { occupiedVolume, ICE_VOLUME, type Session } from '../domain/session';
 import { cupInteriorPath,vesselGeometry,vesselSurfaceY,vesselArtworkRect } from '../render/vessel';
 
 export function CoffeeCupArt({recipe,session}:{recipe:Recipe;session?:Session}){
   const id=useId().replace(/:/g,''),c=vesselGeometry(recipe.vessel),composition=session?.composition??recipe.composition;
   const entries=Object.entries(composition).filter(([key,amount])=>ingredientById[key].unit==='ml'&&amount>0);
-  const occupied=session?occupiedVolume(session):entries.reduce((sum,[,n])=>sum+n,0)+(composition.ice??0)*16;
+  const occupied=session?occupiedVolume(session):entries.reduce((sum,[,n])=>sum+n,0)+(composition.ice??0)*ICE_VOLUME;
   const y=vesselSurfaceY(c,occupied,recipe.capacity),foam=session?.foam??(recipe.techniques.includes('foam')?.7:0);
   let weight=0;const rgb=[0,0,0];
   for(const[key,amount]of entries){const ing=ingredientById[key],w=amount*ing.opacity;weight+=w;for(let n=0;n<3;n++)rgb[n]+=parseInt(ing.color.slice(1+n*2,3+n*2),16)*w;}

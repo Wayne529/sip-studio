@@ -11,7 +11,7 @@ export interface Ingredient {
   color: string;
   opacity: number;
   density: number;
-  unit: 'ml' | '份' | 'dash';
+  unit: 'ml' | '份' | '块' | 'dash';
   icon: 'coffee' | 'milk' | 'bottle' | 'citrus' | 'ice' | 'mint' | 'sugar' | 'bean';
 }
 
@@ -45,7 +45,7 @@ const raw: Array<[string, string, string, IngredientCategory, string, number, nu
   ['chocolate','巧克力酱','CHOCOLATE','syrup','#4b2c20',1,1.26,'bottle'],
   ['bitters','芳香苦精','BITTERS','syrup','#875126',0.75,1.04,'bottle','dash'],
   ['salt','盐','SALT','extra','#f5f1e7',0.6,1.1,'sugar','份'],
-  ['ice','冰块','ICE','extra','#dbe8e6',0.35,0.92,'ice','份'],
+  ['ice','冰块','ICE','extra','#dbe8e6',0.35,0.92,'ice','块'],
   ['mint','薄荷','MINT','extra','#58785a',1,0.4,'mint','份'],
   ['citrus','柑橘片','CITRUS','extra','#f5a12b',1,0.6,'citrus','份'],
   ['beans','咖啡豆','COFFEE BEANS','extra','#62402a',1,0.6,'bean','份'],

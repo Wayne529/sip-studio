@@ -13,13 +13,13 @@ describe('drink rules',()=>{
     for(const fps of [15,30,60,120]){let volume=0;for(let t=0;t<Math.round(elapsed*fps);t++)volume+=pourAmount(rate,1/fps,500-volume);expect(volume).toBeCloseTo(84);}
   });
   it('does not exceed available capacity, including ice displacement',()=>{
-    let s=createSession(recipeById['iced-latte']);s=addIngredient(s,'ice',2,300);s=addIngredient(s,'milk',400,300);expect(liquidVolume(s)).toBe(268);expect(occupiedVolume(s)).toBe(300);expect(addIngredient(s,'espresso',30,300)).toBe(s);
+    let s=createSession(recipeById['iced-latte']);s=addIngredient(s,'ice',2,300);s=addIngredient(s,'milk',400,300);expect(liquidVolume(s)).toBe(284);expect(occupiedVolume(s)).toBe(300);expect(addIngredient(s,'espresso',30,300)).toBe(s);
   });
   it('lets ice fill available capacity beyond six cubes in every mode',()=>{
     for(const mode of ['guided','challenge','free'] as const){
       let s=createSession(recipeById['iced-latte'],mode);
-      for(let n=0;n<30;n++)s=addIngredient(s,'ice',1,320);
-      expect(s.composition.ice).toBe(20);
+      for(let n=0;n<60;n++)s=addIngredient(s,'ice',1,320);
+      expect(s.composition.ice).toBe(40);
       expect(occupiedVolume(s)).toBe(320);
       expect(addIngredient(s,'ice',1,320)).toBe(s);
     }
@@ -27,7 +27,7 @@ describe('drink rules',()=>{
   it('accepts extra ice alongside liquid only when a whole cube fits',()=>{
     let s=addIngredient(createSession(recipeById['iced-latte']),'milk',101,250);
     s=addIngredient(s,'ice',30,250);
-    expect(s.composition.ice).toBe(9);
+    expect(s.composition.ice).toBe(18);
     expect(occupiedVolume(s)).toBe(245);
     expect(addIngredient(s,'ice',1,250)).toBe(s);
     s=addIngredient(s,'milk',30,250);
